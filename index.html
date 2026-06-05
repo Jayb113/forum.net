@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRepository - Open Source Pastes</title>
+    <style>
+        /* --- ESTILO ESTILO GITHUB / PASTEBIN --- */
+        :root {
+            --bg-main: #0d1117;
+            --bg-canvas: #161b22;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent: #1f6feb;
+            --accent-hover: #388bfd;
+            --danger: #f85149;
+            --code-bg: #0a0c10;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Barra de Navegação Superior (Estilo GitHub) */
+        nav {
+            background-color: var(--bg-canvas);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-logo span {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .badge-repo {
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+            padding: 2px 8px;
+            border-radius: 2em;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Contentor Principal */
+        .main-container {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 900px) {
+            .main-container {
+                grid-template-columns: 320px 1fr;
+            }
+        }
+
+        /* Caixa de Criação / Formulário */
+        .box {
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .box-header {
+            background-color: #1f242c;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .box-body {
+            padding: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            padding: 6px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.3);
+        }
+
+        textarea {
+            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+            min-height: 280px;
+            font-size: 12px;
+            tab-size: 4;
+        }
+
+        .btn {
+            background-color: #238636;
+            color: #ffffff;
+            padding: 6px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: #2ea043;
+        }
+
+        /* Lista de Ficheiros / Pastes */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .file-item {
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .file-meta {
+            background-color: #1f242c;
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-name {
+            font-family: ui-monospace, SFMono-Regular, monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-hover);
+        }
+
+        .file-lang {
+            font-size: 11px;
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background-color: #30363d;
+            border-color: #8b949e;
+        }
+
+  
+        
+
+        /* Zona de Código */
+        .code-display {
+            background-color: var(--code-bg);
+            padding: 16px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+            white-space: pre;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+        }
+        /* Botão "+" Verde na Navbar */
+.btn-new-paste {
+    background-color: #238636;
+    color: #ffffff;
+    border: 1px solid rgba(240, 246, 252, 0.1);
+    padding: 6px 14px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-new-paste:hover {
+    background-color: #2ea043;
+}
+
+/* Fundo escurecido do Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+/* Classe ativa que mostra o Modal */
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Ajustes na caixa do formulário para o modo Modal */
+.modal-box {
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); }
+    to { transform: translateY(0); }
+}
+
+/* Botão Fechar (X) no cabeçalho do Modal */
+.box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-modal-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.close-modal-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Botão Verde de Post */
+.btn-post {
+    background-color: #238636;
+    font-weight: 600;
+}
+
+/* Mini Bloco de Notas Vermelho (Aviso) */
+.warning-note {
+    margin-top: 15px;
+    background-color: rgba(248, 81, 73, 0.15);
+    border-left: 4px solid var(--danger);
+    color: #ff7b72;
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Exibição do Autor no Card de Código */
+.file-author {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+    </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">
+        🗂️ CodeRepository <span>/ open-source-pastes</span>
+        <span class="badge-repo">Public</span>
+    </div>
+    <button class="btn-new-paste" id="openModalBtn">+</button>
+</nav>
+
+<div class="main-container">
+    <div class="content">
+        <div class="file-list" id="repoList">
+            </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="customModal">
+    <div class="box modal-box">
+        <div class="box-header">
+            <span>Create new file / paste</span>
+            <button class="close-modal-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="box-body">
+            <form id="codeForm">
+                <div class="form-group">
+                    <label for="author">Author name</label>
+                    <input type="text" id="author" placeholder="Your username or anonymous" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="filename">File name (with extension)</label>
+                    <input type="text" id="filename" placeholder="script.js, index.html, main.py..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="language">Syntax Language</label>
+                    <select id="language">
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="HTML">HTML</option>
+                        <option value="CSS">CSS</option>
+                        <option value="Python">Python</option>
+                        <option value="C++">C++</option>
+                        <option value="Markdown">Markdown</option>
+                        <option value="Plain Text">Plain Text</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="codeContent">File content</label>
+                    <textarea id="codeContent" placeholder="// Paste your open-source code here..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-post">Post</button>
+                
+                <div class="warning-note">
+                    <strong>⚠️ ATENÇÃO:</strong> Uma vez publicado, o paste torna-se permanente neste repositório e não poderá ser deletado.
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <script>
+      // --- SISTEMA ATUALIZADO PARA VERCEL KV ---
+const codeForm = document.getElementById('codeForm');
+const repoList = document.getElementById('repoList');
+const customModal = document.getElementById('customModal');
+const openModalBtn = document.getElementById('openModalBtn');
+const closeModalBtn = document.getElementById('closeModalBtn');
+
+openModalBtn.addEventListener('click', () => customModal.classList.add('active'));
+closeModalBtn.addEventListener('click', () => customModal.classList.remove('active'));
+customModal.addEventListener('click', (e) => { if (e.target === customModal) customModal.classList.remove('active'); });
+
+// Armazenamento local temporário apenas para a função de copiar
+let localRepoData = [];
+
+document.addEventListener('DOMContentLoaded', loadRepository);
+
+// Enviar dados para o Servidor Vercel
+codeForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const filePaste = {
+        id: Date.now(),
+        author: document.getElementById('author').value,
+        filename: document.getElementById('filename').value,
+        language: document.getElementById('language').value,
+        code: document.getElementById('codeContent').value
+    };
+
+    // Envia o paste para a API
+    try {
+        const response = await fetch('/api/save-paste', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(filePaste)
+        });
+
+        if (response.ok) {
+            // Recarrega a lista do servidor para garantir que está sincronizado
+            loadRepository();
+            codeForm.reset();
+            customModal.classList.remove('active');
+        } else {
+            alert('Erro ao salvar o paste no servidor.');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+    }
+});
+
+// Puxar dados do Servidor Vercel
+async function loadRepository() {
+    repoList.innerHTML = `<div class="empty-state"><p>Carregando repositório global...</p></div>`;
+    
+    try {
+        const response = await fetch('/api/get-pastes');
+        const repository = await response.json();
+        localRepoData = repository; // Atualiza o cache local para a cópia
+
+        if (repository.length === 0) {
+            repoList.innerHTML = `
+                <div class="empty-state">
+                    <p>O repositório está vazio. Clica no botão "+" para publicar o primeiro código global!</p>
+                </div>`;
+            return;
+        }
+
+        repoList.innerHTML = '';
+        // Inverte a ordem para os mais recentes aparecerem no topo
+        [...repository].reverse().forEach(file => {
+            renderFileDOM(file);
+        });
+    } catch (error) {
+        repoList.innerHTML = `<div class="empty-state"><p style="color:red;">Erro ao ligar ao servidor.</p></div>`;
+    }
+}
+
+function renderFileDOM(file) {
+    const fileCard = document.createElement('div');
+    fileCard.classList.add('file-item');
+    fileCard.style.marginBottom = "16px";
+
+    fileCard.innerHTML = `
+        <div class="file-meta">
+            <div class="file-title-wrapper">
+                <div>
+                    <span class="file-name">${escapeHTML(file.filename)}</span>
+                    <div class="file-author">by @${escapeHTML(file.author || 'anonymous')}</div>
+                </div>
+                <span class="file-lang">${file.language}</span>
+            </div>
+            <div class="file-actions">
+                <button class="btn-action" onclick="copyToClipboard(${file.id})">Copy raw</button>
+            </div>
+        </div>
+        <pre class="code-display"><code>${escapeHTML(file.code)}</code></pre>
+    `;
+    repoList.appendChild(fileCard);
+}
+
+function copyToClipboard(id) {
+    const file = localRepoData.find(f => f.id === id);
+    if (file) {
+        navigator.clipboard.writeText(file.code).then(() => {
+            alert(`Código de "${file.filename}" copiado!`);
+        });
+    }
+}
+
+function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+}
+    </script>
+</body>
+</html>
